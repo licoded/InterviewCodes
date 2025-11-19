@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset=utf-8>
+  <style type="text/css">
+    .food {
+      border: 1px dashed #FFC0CB;
+      margin: 10px 0;
+      width: 100px;
+    }
+
+    .plate {
+      border: 1px solid #2AA549;
+      width: 300px;
+    }
+  </style>
+</head>
+
+<body>
+  <section id="magnifier"></section>
+
+  
+
+  <script >
+
+    var magnifier = {
+            init(param) {
+                const el = param.el
+                if (!el) return
+                this.createElement(el,food)
+                this.initEvent()
+            },
+            createElement(el, food) {
+              const foodUl = document.createElement('ul');
+              for (let foodName of food) {
+                const foodLi = document.createElement('li');
+                foodLi.className = 'food';
+                foodLi.draggable = true;
+                foodLi.innerHTML = foodName;
+                foodUl.appendChild(foodLi);
+              }
+              el.appendChild(foodUl)
+              const plateDiv = document.createElement('div');
+              plateDiv.className = 'plate';
+              plateDiv.innerText = "小明的餐盘";
+              el.appendChild(plateDiv);
+            },
+            initEvent() {
+                const plateDiv = document.querySelector('div.plate');
+                const plateUl = document.createElement('ul');
+                plateDiv.appendChild(plateUl);
+
+
+                const foodNodes = document.querySelectorAll('.food')
+                const plate = document.querySelector('.plate')
+                let dragNode = null
+                let cloneDom = {};
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((elem) => {
+                        if (isIntersection(elem, targetEl)) {
+                            elem.parent.removeChild(elem);
+                            plateUl.appendChild(elem);
+                        }
+                    });
+                });
+
+                // TODO: 当开始拖动食物时触发，原食物不消失
+                foodNodes.forEach(foodLi => foodLi.addEventListener('mousemove', () => {
+                    dragNode = foodLi;
+                    dragNode.style.position = 'relative';
+                    cloneDom = foodLi.clone();
+                    const foodUl = document.createElement('ul');
+                    foodUl.insertBefore(foodLi, cloneDom);
+
+                    // TODO: 鼠标左键释放后，食物落入餐盘中
+                    observer.observe(dragNode)
+                }));                
+                // TODO: 食物拖动过程中的处理
+            }
+        }
+        magnifier.init({
+            // TODO: 请获取id=magnifier的节点
+            el: document.querySelector('#magnifier'),
+			food: ['猪排', '牛排', '拍黄瓜', '小青菜']
+        })
+    </script>
+ 
+</body>
+
+</html>
